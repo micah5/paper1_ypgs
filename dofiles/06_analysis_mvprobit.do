@@ -1,27 +1,32 @@
 /*******************************************************************************
 Project: Family, Motivation and Harm
-Data: YPGS 2022–2024 pooled from common comparable population
+Data: YPGS 2022–2024 pooled common comparable sample
 Do file name: 06_analysis_mvprobit.do
 Authors: Kim, Stowasser, Newall
 Date created: 18 Mar 2026
-Version: 1
+Date edited: 19 Mar 2026
+Version: revised after final pooled analysis file update
 
 Purpose:
-- Estimate joint participation in overlapping gambling domains
-- Use a trivariate multivariate probit model for g1_any g2_any g3_any
-- Allow unobserved determinants of gambling-domain participation to correlate
-- Provide a joint alternative to separate probit models
+- Estimate trivariate participation model for overlapping gambling domains
+- Compare separate probits with a trivariate mvprobit specification
+- Test whether latent cross-equation correlations are statistically important
+- Save mvprobit estimation sample for reproducibility
 
-Important:
-- This do-file requires the user-written command mvprobit
-- If mvprobit is not installed, the do-file exits with a clear message
+Notes:
+- This file uses the analysis-ready dataset created in 05_analysis_main.do
+- The pooled comparable sample already harmonizes gender to male/female only
+- IMD is coded in 3 categories only:
+    1 Most deprived
+    2 Medium
+    3 Least deprived
 *******************************************************************************/
 
 *-------------------------------------------------------------------------------
 * 0. Set up
 *-------------------------------------------------------------------------------
 version 18
-clear
+clear all
 set more off
 set linesize 120
 
@@ -29,8 +34,7 @@ cap mkdir "log"
 cap mkdir "out"
 cap mkdir "fig"
 
-* Optional log
-* log using "log/06_analysis_mvprobit.log", replace text
+*log using "log/06_analysis_mvprobit.log", replace text
 
 *-------------------------------------------------------------------------------
 * 1. Confirm mvprobit is available
@@ -81,6 +85,7 @@ tab survey_year, missing
 *-------------------------------------------------------------------------------
 mean g1_any g2_any g3_any [pw=w_rq1], over(survey_year)
 
+capture drop overlap_count
 egen byte overlap_count = rowtotal(g1_any g2_any g3_any)
 label var overlap_count "Number of gambling domains participated in"
 tab overlap_count, missing
@@ -121,52 +126,34 @@ mvprobit ///
               i.famgam_yes i.adultcaresx ///
               i.Motive1 i.Motive2 i.Motive3 i.Motive4 i.Motive5 ///
               i.survey_year) ///
-    [pw=w_rq1], vce(cluster school_cluster)
+    [pw=w_rq1], vce(cluster school_cluster) draws(200)
 
 *-------------------------------------------------------------------------------
 * 8. Key postestimation interpretation
 *-------------------------------------------------------------------------------
 
-* Test whether cross-equation correlations are jointly zero
+* Individual tests of latent cross-equation error correlations
 test [atrho21]_cons = 0
 test [atrho31]_cons = 0
 test [atrho32]_cons = 0
+
+* Joint test
 test ([atrho21]_cons = 0) ([atrho31]_cons = 0) ([atrho32]_cons = 0)
 
-* Display estimated latent-error correlations
+* Display estimated latent-error correlations on rho scale
 di as text "Estimated cross-equation correlations:"
 di as result "rho21 = " %6.4f tanh(_b[/atrho21])
 di as result "rho31 = " %6.4f tanh(_b[/atrho31])
 di as result "rho32 = " %6.4f tanh(_b[/atrho32])
 
 *-------------------------------------------------------------------------------
-* 9. Test whether cross-equation correlations matter
+* 9. Store coefficient vector for inspection
 *-------------------------------------------------------------------------------
-* These parameter names may differ slightly by mvprobit version.
-* Inspect ereturn list and coefficient names if needed.
-
 matrix list e(b)
-
-* Common hypotheses:
-* rho21 = 0
-* rho31 = 0
-* rho32 = 0
-*
-* Uncomment and adapt if coefficient names differ in your installed version.
-*
-* test [athrho21]_cons = 0
-* test [athrho31]_cons = 0
-* test [athrho32]_cons = 0
-* test ([athrho21]_cons = 0) ([athrho31]_cons = 0) ([athrho32]_cons = 0)
 
 *-------------------------------------------------------------------------------
 * 10. Save estimation sample
 *-------------------------------------------------------------------------------
 save "${processed}/ypgs_2022_2024_mvprobit_sample.dta", replace
 
-* Optional log close
-* log close
-
-/*******************************************************************************
-End of do-file
-*******************************************************************************/
+*log close

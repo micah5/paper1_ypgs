@@ -1,0 +1,66 @@
+\begin{table}[!htbp]
+\centering
+\begin{threeparttable}
+\caption{Trivariate multivariate probit: full specification}
+\label{tab:mvprobit_full}
+\begin{adjustbox}{width=0.95\textwidth, totalheight=\textheight-2\baselineskip, keepaspectratio}
+\small
+\begin{tabular}{l*{3}{c}}
+\toprule
+ & Arcade & Informal & Age-restricted \\\\
+Exact age &    -0.127*** &     0.105*** &    -0.003 \\\\
+ & (    0.037) & (    0.030) & (    0.030) \\\\
+Girl/female &     0.142* &    -0.167** &    -0.131 \\\\
+ & (    0.079) & (    0.069) & (    0.092) \\\\
+Black &    -0.309 &     0.318 &    -0.426 \\\\
+ & (    0.220) & (    0.215) & (    0.262) \\\\
+Asian &    -0.390* &     0.297* &    -0.300* \\\\
+ & (    0.218) & (    0.175) & (    0.157) \\\\
+Mixed &    -0.186 &     0.266 &     0.091 \\\\
+ & (    0.177) & (    0.171) & (    0.142) \\\\
+Other ethnicity &    -0.213 &    -0.027 &     0.103 \\\\
+ & (    0.199) & (    0.179) & (    0.210) \\\\
+Medium deprivation &     0.218** &     0.002 &     0.134 \\\\
+ & (    0.102) & (    0.080) & (    0.106) \\\\
+Least deprived &     0.079 &     0.123 &     0.051 \\\\
+ & (    0.110) & (    0.084) & (    0.104) \\\\
+Family gambling exposure &    -0.202** &     0.201*** &     0.282*** \\\\
+ & (    0.079) & (    0.068) & (    0.075) \\\\
+Adult care at home: Agree &    -0.080 &     0.082 &     0.225** \\\\
+ & (    0.100) & (    0.105) & (    0.108) \\\\
+Adult care at home: Neither agree nor disagree &     0.009 &     0.089 &     0.215 \\\\
+ & (    0.175) & (    0.169) & (    0.170) \\\\
+Adult care at home: Disagree &    -0.157 &     0.085 &     0.310 \\\\
+ & (    0.382) & (    0.367) & (    0.358) \\\\
+Adult care at home: Strongly disagree &     0.234 &    -0.127 &     0.071 \\\\
+ & (    0.268) & (    0.265) & (    0.323) \\\\
+Monetary motive &    -0.450*** &     0.722*** &     0.454*** \\\\
+ & (    0.088) & (    0.085) & (    0.074) \\\\
+Entertainment motive &     0.720*** &    -0.127 &     0.021 \\\\
+ & (    0.098) & (    0.089) & (    0.127) \\\\
+Loneliness motive &     0.103 &     0.222** &     0.326*** \\\\
+ & (    0.114) & (    0.098) & (    0.095) \\\\
+Cognitive motive &     0.367*** &     0.027 &     0.069 \\\\
+ & (    0.072) & (    0.074) & (    0.092) \\\\
+Boredom motive &     0.412*** &    -0.007 &     0.307*** \\\\
+ & (    0.078) & (    0.081) & (    0.095) \\\\
+Survey year 2023 &     0.186* &    -0.139* &    -0.019 \\\\
+ & (    0.103) & (    0.079) & (    0.093) \\\\
+Survey year 2024 &     0.138 &    -0.167** &     0.213** \\\\
+ & (    0.090) & (    0.080) & (    0.105) \\\\
+\midrule
+\multicolumn{4}{l}{\textbf{Cross-equation correlations}} \\\\
+rho(arcade, informal) & \multicolumn{3}{c}{   -0.748 [p=    0.000; chi2=   233.09]} \\\\
+rho(arcade, age-restricted) & \multicolumn{3}{c}{   -0.232 [p=    0.000; chi2=    25.12]} \\\\
+rho(informal, age-restricted) & \multicolumn{3}{c}{   -0.044 [p=    0.333; chi2=     0.94]} \\\\
+Joint test all correlations = 0 & \multicolumn{3}{c}{chi2=   396.44; p=    0.000} \\\\
+Observations &     1,837 &     1,837 &     1,837 \\\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\begin{tablenotes}[flushleft]
+\footnotesize
+\item Notes: Entries are coefficients from the full trivariate multivariate probit specification. Standard errors are clustered at the wave-specific school level. Omitted categories are boy/male, white ethnicity, the most deprived group, strongly agree for adult care at home, and survey year 2022. The lower panel reports latent-error correlations and corresponding chi-square tests.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}

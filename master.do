@@ -60,6 +60,9 @@ do "${dofiles}/04_construct_groups.do"
 do "${dofiles}/05_analysis_main.do"
 do "${dofiles}/06_analysis_mvprobit.do"
 do "${dofiles}/07_mi_covariates_robustness.do"
+do "${dofiles}/07_mi_covariates_robustness.do"
+*do "${dofiles}/08_tables_main.do"
+*do "${dofiles}/09_figures_main.do"
 
 
 log close

@@ -1,0 +1,51 @@
+\begin{table}[!htbp]
+\centering
+\begin{threeparttable}
+\caption{Progressive harm specifications}
+\label{tab:harm_main}
+\begin{adjustbox}{width=0.98\textwidth, totalheight=\textheight-2\baselineskip, keepaspectratio}
+\small
+\begin{tabular}{l*{5}{c}}
+\toprule
+ & (1) No controls & (2) + Demographics & (3) + Family & (4) + Motives & (5) Full \\\\
+\midrule
+\multicolumn{6}{l}{\textbf{Panel A. OLS}} \\\\
+\midrule
+Arcade gambling (any) &     0.118 &     0.147* &     0.124 &     0.037 &     0.039 \\\\
+ & (    0.083) & (    0.081) & (    0.077) & (    0.089) & (    0.087) \\\\
+Informal gambling (any) &     0.269*** &     0.259*** &     0.214*** &     0.102 &     0.103 \\\\
+ & (    0.074) & (    0.073) & (    0.069) & (    0.073) & (    0.071) \\\\
+Age-restricted gambling (any) &     0.788*** &     0.786*** &     0.728*** &     0.640*** &     0.626*** \\\\
+ & (    0.109) & (    0.109) & (    0.105) & (    0.104) & (    0.102) \\\\
+\midrule
+Demographic controls & No & Yes & Yes & Yes & Yes \\\\
+Family environment controls & No & No & Yes & Yes & Yes \\\\
+Gambling motives controls & No & No & No & Yes & Yes \\\\
+Survey year fixed effects & No & No & No & No & Yes \\\\
+Observations &     1,455 &     1,455 &     1,455 &     1,455 &     1,455 \\\\
+R-squared &     0.100 &     0.125 &     0.170 &     0.190 &     0.196 \\\\
+\midrule
+\multicolumn{6}{l}{\textbf{Panel B. Negative binomial average marginal effects}} \\\\
+\midrule
+Arcade gambling (any) &     0.044 &     0.075 &     0.063 &    -0.008 &     0.004 \\\\
+ & (    0.062) & (    0.064) & (    0.065) & (    0.082) & (    0.079) \\\\
+Informal gambling (any) &     0.263*** &     0.270*** &     0.221*** &     0.128* &     0.131** \\\\
+ & (    0.061) & (    0.061) & (    0.060) & (    0.066) & (    0.065) \\\\
+Age-restricted gambling (any) &     0.781*** &     0.846*** &     0.723*** &     0.607*** &     0.587*** \\\\
+ & (    0.110) & (    0.129) & (    0.119) & (    0.115) & (    0.112) \\\\
+\midrule
+Demographic controls & No & Yes & Yes & Yes & Yes \\\\
+Family environment controls & No & No & Yes & Yes & Yes \\\\
+Gambling motives controls & No & No & No & Yes & Yes \\\\
+Survey year fixed effects & No & No & No & No & Yes \\\\
+Observations &     1,455 &     1,455 &     1,455 &     1,455 &     1,455 \\\\
+Pseudo R-squared &     0.051 &     0.066 &     0.085 &     0.098 &     0.100 \\\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\begin{tablenotes}[flushleft]
+\footnotesize
+\item Notes: Panel A reports OLS coefficients and Panel B reports average marginal effects from negative binomial models for DSM-IV-MR-J total score. Standard errors are clustered at the wave-specific school level. The main independent variables are indicators for any arcade gambling, any informal gambling, and any age-restricted gambling. Omitted categories are no participation in the respective gambling group, boy/male, white ethnicity, the most deprived group, strongly agree for adult care at home, and survey year 2022.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}

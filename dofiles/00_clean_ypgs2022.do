@@ -70,8 +70,8 @@ lookfor yearq
 * age: 2022 exage → standardising Exactage
 rename exage      Exactage
 
-* gender: 2022 gender → standardising gender (이 변수는 이름 유지)
-* -> rename 필요 없음 (이미 gender)
+* gender: 2022 gender → standardising gender 
+* -> rename not needed (gender variable already exists)
 
 * ethinicity: 2022 ethgroup → standardising Ethnicity
 rename ethgroup   Ethnicity

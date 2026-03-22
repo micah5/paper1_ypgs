@@ -3,33 +3,24 @@ Project: Family, Motivation and Harm
 Data: YPGS 2022–2024 pooled from common comparable population
 Do file name: 05_analysis_main.do
 Authors: Kim, Stowasser, Newall
-Date created: 16 Mar 2026
+Date created: 18 Mar 2026
 Date edited: 19 Mar 2026
-Version: 8
+Version: revised after gender and IMD corrections
 
 Purpose:
-- Build the 2022–2024 common-sample analytic file
-- Define analysis samples for participation and harm models
-- Construct sample-specific equal-wave pooled weights
-- Cluster standard errors at the wave-specific school level
-- Run main descriptive statistics and regression models
+- Main analysis file for pooled YPGS 2022–2024 data
+- Restrict to common comparable population
+- Construct analysis-ready covariates and sample-specific equal-wave weights
+- Produce descriptive statistics
+- Estimate participation models, harm models, and moderation models
 
-Key design choices:
-- Restrict to survey_year 2022, 2023, and 2024
+Key principles:
+- Restrict to survey_year 2022, 2023, 2024
 - Restrict to samp_common == 1
-- RQ1 uses gamblers with complete covariates, motives, and group flags
-- RQ2–RQ5 use gamblers with observed DSM outcomes plus complete covariates
-- Use sample-specific renormalized pooled weights derived from survey_weight_pool:
-    w_rq1  for participation models
-    w_main for harm models
-    w_ord  for ordered-outcome models
-- In nonlinear models, interpret interactions via margins, not raw coefficients
-- adultcaresx is treated as categorical, not continuous
-- Standard errors are clustered at the wave-specific school level
-- Full survey-design inference is not implemented here; inference uses pooled
-  equal-wave weights plus clustering at the wave-specific school level
-- Observations with missing schoolid are excluded from regression samples because
-  cluster-robust inference is implemented at the wave-specific school level
+- Keep only male/female responses in gender
+- Use actual 3-category IMD coding in pooled file
+- Keep cluster-robust inference at wave-specific school level
+- Use pooled equal-wave weights for pooled analysis
 *******************************************************************************/
 
 *-------------------------------------------------------------------------------
@@ -44,8 +35,7 @@ cap mkdir "log"
 cap mkdir "out"
 cap mkdir "fig"
 
-* Optional log
-* log using "log/05_analysis_main.log", replace text
+*log using "log/05_analysis_main.log", replace text
 
 *-------------------------------------------------------------------------------
 * 1. Confirm pooled file exists and load data
@@ -72,6 +62,7 @@ assert samp_common == 1
 *-------------------------------------------------------------------------------
 assert !missing(survey_weight)
 assert !missing(survey_weight_pool)
+
 assert survey_weight > 0 if !missing(survey_weight)
 assert survey_weight_pool > 0 if !missing(survey_weight_pool)
 
@@ -125,7 +116,6 @@ label values adultcaresx adultcare_lbl
 label var adultcaresx "Adult care at home"
 
 * gender:
-* Raw categories differ slightly across waves.
 * 2022: 1 Boy/male, 2 Girl/female, 3 In another way, 4 Prefer not to say
 * 2023: 1 Boy/male, 2 Girl/female, 3 Other, 4 Prefer not to say
 * 2024: 1 Boy/male, 2 Girl/female, 3 Non-binary, 4 My gender is not listed, 5 Prefer not to say
@@ -165,6 +155,12 @@ label var famgam_yes "Family gambling exposure"
 recode Ethnicity (6=.)
 label var Ethnicity "Ethnicity"
 
+* IMD in pooled comparable file:
+* 1 Most deprived
+* 2 Medium
+* 3 Least deprived
+label var imd "Deprivation"
+
 *-------------------------------------------------------------------------------
 * 6. Cluster identifier
 *    Missing schoolid must remain missing, not be assigned a cluster code
@@ -188,6 +184,7 @@ tab survey_year if missing(schoolid), missing
 * 7. Create weighted descriptive indicators
 *-------------------------------------------------------------------------------
 
+* Ethnicity dummies
 capture drop eth_1
 capture drop eth_2
 capture drop eth_3
@@ -219,37 +216,27 @@ replace eth_5 = 1 if Ethnicity == 5
 replace eth_5 = 0 if inlist(Ethnicity, 1, 2, 3, 4)
 label var eth_5 "Ethnicity category 5"
 
+* IMD dummies: actual pooled coding has 3 categories only
 capture drop imd_1
 capture drop imd_2
 capture drop imd_3
-capture drop imd_4
-capture drop imd_5
 
 generate byte imd_1 = .
 replace imd_1 = 1 if imd == 1
-replace imd_1 = 0 if inlist(imd, 2, 3, 4, 5)
-label var imd_1 "IMD quintile 1"
+replace imd_1 = 0 if inlist(imd, 2, 3)
+label var imd_1 "IMD: most deprived"
 
 generate byte imd_2 = .
 replace imd_2 = 1 if imd == 2
-replace imd_2 = 0 if inlist(imd, 1, 3, 4, 5)
-label var imd_2 "IMD quintile 2"
+replace imd_2 = 0 if inlist(imd, 1, 3)
+label var imd_2 "IMD: medium"
 
 generate byte imd_3 = .
 replace imd_3 = 1 if imd == 3
-replace imd_3 = 0 if inlist(imd, 1, 2, 4, 5)
-label var imd_3 "IMD quintile 3"
+replace imd_3 = 0 if inlist(imd, 1, 2)
+label var imd_3 "IMD: least deprived"
 
-generate byte imd_4 = .
-replace imd_4 = 1 if imd == 4
-replace imd_4 = 0 if inlist(imd, 1, 2, 3, 5)
-label var imd_4 "IMD quintile 4"
-
-generate byte imd_5 = .
-replace imd_5 = 1 if imd == 5
-replace imd_5 = 0 if inlist(imd, 1, 2, 3, 4)
-label var imd_5 "IMD quintile 5"
-
+* Adult care dummies
 capture drop care_1
 capture drop care_2
 capture drop care_3
@@ -284,7 +271,6 @@ label var care_5 "Adult care: strongly disagree"
 *-------------------------------------------------------------------------------
 * 8. Sample definitions
 *-------------------------------------------------------------------------------
-
 capture drop samp_dsm
 generate byte samp_dsm = (problem1 == 1) & !missing(dsm_total)
 label values samp_dsm LB_YN
@@ -398,7 +384,6 @@ save "${processed}/ypgs_2022_2024_common_analysis.dta", replace
 *-------------------------------------------------------------------------------
 * 11. Descriptive statistics
 *-------------------------------------------------------------------------------
-
 proportion problem1 [pw=survey_weight_pool], over(survey_year)
 proportion problem1 [pw=survey_weight_pool], over(Exactage)
 
@@ -407,10 +392,10 @@ mean g1_any g2_any g3_any [pw=w_rq1] if samp_rq1 == 1, over(survey_year)
 tab n_any_groups if problem1 == 1 & group_complete3 == 1, missing
 
 mean Exactage dsm_total g1_any g2_any g3_any ///
-     g0_me g1_me g2_me g3_me multi ///
+     g1_me g2_me g3_me multi ///
      female ///
      eth_1 eth_2 eth_3 eth_4 eth_5 ///
-     imd_1 imd_2 imd_3 imd_4 imd_5 ///
+     imd_1 imd_2 imd_3 ///
      famgam_yes ///
      care_1 care_2 care_3 care_4 care_5 ///
      Motive1 Motive2 Motive3 Motive4 Motive5 ///
@@ -497,7 +482,6 @@ margins adultcaresx
 *-------------------------------------------------------------------------------
 * 13. RQ2: Harm regressions
 *-------------------------------------------------------------------------------
-
 reg dsm_total i.g1_any i.g2_any i.g3_any i.survey_year ///
     [pw=w_main] if samp_main == 1, vce(cluster school_cluster)
 
@@ -548,7 +532,6 @@ margins, dydx(g1_any g2_any g3_any)
 *-------------------------------------------------------------------------------
 * 14. RQ3: Moderation by family gambling exposure
 *-------------------------------------------------------------------------------
-
 reg dsm_total i.g1_any##i.famgam_yes ///
     c.Exactage i.gender i.Ethnicity i.imd i.adultcaresx ///
     i.(Motive1 Motive2 Motive3 Motive4 Motive5) i.survey_year ///
@@ -585,7 +568,6 @@ margins famgam_yes, dydx(g3_any)
 *-------------------------------------------------------------------------------
 * 15. RQ4: Moderation by adult care
 *-------------------------------------------------------------------------------
-
 reg dsm_total i.g1_any##i.adultcaresx ///
     c.Exactage i.gender i.Ethnicity i.imd i.famgam_yes ///
     i.(Motive1 Motive2 Motive3 Motive4 Motive5) i.survey_year ///
@@ -622,7 +604,6 @@ margins adultcaresx, dydx(g3_any)
 *-------------------------------------------------------------------------------
 * 16. RQ5: Moderation by motives on DSM total
 *-------------------------------------------------------------------------------
-
 reg dsm_total i.g1_any##i.(Motive1 Motive2 Motive3 Motive4 Motive5) ///
     c.Exactage i.gender i.Ethnicity i.imd i.famgam_yes i.adultcaresx i.survey_year ///
     [pw=w_main] if samp_main == 1, vce(cluster school_cluster)
@@ -713,7 +694,6 @@ margins Motive5, dydx(g3_any)
 *-------------------------------------------------------------------------------
 * 17. Alternative outcome: ordered DSM category
 *-------------------------------------------------------------------------------
-
 tab dsm_cat if samp_ord == 1, missing
 
 oprobit dsm_cat i.g1_any i.g2_any i.g3_any i.survey_year ///
@@ -755,7 +735,6 @@ margins, dydx(g1_any g2_any g3_any) predict(outcome(2))
 *-------------------------------------------------------------------------------
 * 18. Alternative ordered outcome: moderation by adult care
 *-------------------------------------------------------------------------------
-
 oprobit dsm_cat i.adultcaresx##(i.g1_any i.g2_any i.g3_any) i.survey_year ///
     [pw=w_ord] if samp_ord == 1, vce(cluster school_cluster)
 margins adultcaresx, dydx(g1_any g2_any g3_any) predict(outcome(0))
@@ -796,9 +775,4 @@ margins adultcaresx, dydx(g1_any g2_any g3_any) predict(outcome(2))
 *-------------------------------------------------------------------------------
 save "${processed}/ypgs_2022_2024_common_analysis.dta", replace
 
-* Optional log close
-* log close
-
-*===============================================================================
-* End of do-file
-*===============================================================================
+*log close

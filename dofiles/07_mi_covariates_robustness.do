@@ -1,34 +1,24 @@
 /*******************************************************************************
 Project: Family, Motivation and Harm
-Data: YPGS 2022–2024 pooled from common comparable population
+Data: YPGS 2022–2024 pooled common comparable sample
 Do file name: 07_mi_covariates_robustness.do
 Authors: Kim, Stowasser, Newall
 Date created: 18 Mar 2026
 Date edited: 19 Mar 2026
-Version: 4
+Version: revised after pooled MI robustness log review
 
 Purpose:
-- Implement multiple-imputation robustness checks for covariates only
-- Do not impute routed variables such as motives, gambling outcomes, or group flags
-- Run separate MI workflows for:
-    (A) participation models
-    (B) harm models
-- Try preferred MI on analysis-ready covariates first
-- If categorical perfect-prediction still prevents convergence, use simpler
-  binary or collapsed covariates where needed
+- Assess robustness of participation and harm models to missing covariates
+- Use multiple imputation by chained equations for covariates only
+- Re-estimate participation models on the MI participation universe
+- Re-estimate harm models on the MI harm universe
 
-Key principles:
-- Restrict to survey_year 2022, 2023, 2024
-- Restrict to samp_common == 1
-- Impute only partially missing covariates that should be observed in the
-  relevant analysis universe
-- Do not impute:
-    problem1
-    g1_any g2_any g3_any
-    Motive1 Motive2 Motive3 Motive4 Motive5
-    dsm_total dsm_cat
-- Inference remains based on pooled equal-wave weights plus clustering
-- Main target is robustness, not replacement of the main complete-case analysis
+Design principles:
+- Outcomes are never imputed
+- Gambling participation indicators are never imputed
+- Motive variables are never imputed
+- Impute only partially missing background covariates
+- Use pooled equal-wave weights within each analysis universe
 *******************************************************************************/
 
 *-------------------------------------------------------------------------------
@@ -43,8 +33,7 @@ cap mkdir "log"
 cap mkdir "out"
 cap mkdir "fig"
 
-* Optional log
-* log using "log/07_mi_covariates_robustness.log", replace text
+*log using "log/07_mi_covariates_robustness.log", replace text
 
 *-------------------------------------------------------------------------------
 * 1. Confirm pooled file exists and load data
@@ -84,7 +73,7 @@ if _rc != 0 {
     label define LB_YN 0 "No" 1 "Yes"
 }
 
-* adultcaresx
+* adult care at home
 recode adultcaresx (6=.) (7=.) (8=.)
 label define adultcare_lbl ///
     1 "Strongly agree" ///
@@ -95,8 +84,7 @@ label define adultcare_lbl ///
 label values adultcaresx adultcare_lbl
 label var adultcaresx "Adult care at home"
 
-* gender
-* Keep only male and female categories
+* gender: restrict to male/female only
 recode gender (3=.) (4=.) (5=.)
 label define gender_analysis_lbl 1 "Boy/male" 2 "Girl/female", replace
 label values gender gender_analysis_lbl
@@ -118,10 +106,11 @@ replace famgam_yes = 0 if famgam == 2
 label values famgam_yes LB_YN
 label var famgam_yes "Family gambling exposure"
 
-* Ethnicity
+* ethnicity
 recode Ethnicity (6=.)
 label var Ethnicity "Ethnicity"
 
+* motive labels
 label var Motive1 "Monetary or quick-fix motive"
 label var Motive2 "Entertainment motive"
 label var Motive3 "Social-presence motive"
@@ -235,17 +224,23 @@ if `mi_part_ok' == 1 {
         i.Motive1 i.Motive2 i.Motive3 i.Motive4 i.Motive5 ///
         i.survey_year [pw=w_mi_rq1], vce(cluster school_cluster)
 
+    estimates store mi_g1_part
+
     mi estimate, dots vceok post: ///
         probit g2_any c.Exactage i.female i.Ethnicity i.imd ///
         i.famgam_yes i.adultcaresx ///
         i.Motive1 i.Motive2 i.Motive3 i.Motive4 i.Motive5 ///
         i.survey_year [pw=w_mi_rq1], vce(cluster school_cluster)
 
+    estimates store mi_g2_part
+
     mi estimate, dots vceok post: ///
         probit g3_any c.Exactage i.female i.Ethnicity i.imd ///
         i.famgam_yes i.adultcaresx ///
         i.Motive1 i.Motive2 i.Motive3 i.Motive4 i.Motive5 ///
         i.survey_year [pw=w_mi_rq1], vce(cluster school_cluster)
+
+    estimates store mi_g3_part
 }
 
 if `mi_part_ok' == 0 {
@@ -301,7 +296,6 @@ if `mi_part_ok' == 0 {
 
     keep if mi_rq1 == 1
 
-    * fallback collapsed ethnicity
     capture drop eth_mi
     generate byte eth_mi = .
     replace eth_mi = 1 if Ethnicity == 1
@@ -311,7 +305,6 @@ if `mi_part_ok' == 0 {
     label define eth_mi_lbl 1 "White" 2 "Black" 3 "Asian" 4 "Mixed/Other", replace
     label values eth_mi eth_mi_lbl
 
-    * fallback collapsed adult care
     capture drop adultcare_mi
     generate byte adultcare_mi = .
     replace adultcare_mi = 1 if adultcaresx == 1
@@ -349,17 +342,23 @@ if `mi_part_ok' == 0 {
         i.Motive1 i.Motive2 i.Motive3 i.Motive4 i.Motive5 ///
         i.survey_year [pw=w_mi_rq1], vce(cluster school_cluster)
 
+    estimates store mi_g1_part
+
     mi estimate, dots vceok post: ///
         probit g2_any c.Exactage i.female i.eth_mi i.imd ///
         i.famgam_yes i.adultcare_mi ///
         i.Motive1 i.Motive2 i.Motive3 i.Motive4 i.Motive5 ///
         i.survey_year [pw=w_mi_rq1], vce(cluster school_cluster)
 
+    estimates store mi_g2_part
+
     mi estimate, dots vceok post: ///
         probit g3_any c.Exactage i.female i.eth_mi i.imd ///
         i.famgam_yes i.adultcare_mi ///
         i.Motive1 i.Motive2 i.Motive3 i.Motive4 i.Motive5 ///
         i.survey_year [pw=w_mi_rq1], vce(cluster school_cluster)
+
+    estimates store mi_g3_part
 }
 
 restore
@@ -412,12 +411,16 @@ if `mi_harm_ok' == 1 {
         i.Motive1 i.Motive2 i.Motive3 i.Motive4 i.Motive5 ///
         i.survey_year [pw=w_mi_main], vce(cluster school_cluster)
 
+    estimates store mi_ols_harm
+
     mi estimate, dots vceok post: ///
         nbreg dsm_total i.g1_any i.g2_any i.g3_any ///
         c.Exactage i.female i.Ethnicity i.imd ///
         i.famgam_yes i.adultcaresx ///
         i.Motive1 i.Motive2 i.Motive3 i.Motive4 i.Motive5 ///
         i.survey_year [pw=w_mi_main], vce(cluster school_cluster)
+
+    estimates store mi_nb_harm
 }
 
 if `mi_harm_ok' == 0 {
@@ -522,19 +525,18 @@ if `mi_harm_ok' == 0 {
         i.Motive1 i.Motive2 i.Motive3 i.Motive4 i.Motive5 ///
         i.survey_year [pw=w_mi_main], vce(cluster school_cluster)
 
+    estimates store mi_ols_harm
+
     mi estimate, dots vceok post: ///
         nbreg dsm_total i.g1_any i.g2_any i.g3_any ///
         c.Exactage i.female i.eth_mi i.imd ///
         i.famgam_yes i.adultcare_mi ///
         i.Motive1 i.Motive2 i.Motive3 i.Motive4 i.Motive5 ///
         i.survey_year [pw=w_mi_main], vce(cluster school_cluster)
+
+    estimates store mi_nb_harm
 }
 
 restore
 
-* Optional log close
-* log close
-
-*===============================================================================
-* End of do-file
-*===============================================================================
+*log close
