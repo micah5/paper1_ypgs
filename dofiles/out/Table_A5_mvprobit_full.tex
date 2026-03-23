@@ -1,66 +1,74 @@
 \begin{table}[!htbp]
 \centering
 \begin{threeparttable}
-\caption{Trivariate multivariate probit: full specification}
+\caption{Trivariate multivariate probit: progressive specifications}
 \label{tab:mvprobit_full}
-\begin{adjustbox}{width=0.95\textwidth, totalheight=\textheight-2\baselineskip, keepaspectratio}
-\small
-\begin{tabular}{l*{3}{c}}
+\begin{adjustbox}{width=0.99\textwidth, totalheight=\textheight-2\baselineskip, keepaspectratio}
+\scriptsize
+\begin{tabular}{l*{9}{c}}
 \toprule
- & Arcade & Informal & Age-restricted \\\\
-Exact age &    -0.127*** &     0.105*** &    -0.003 \\\\
- & (    0.037) & (    0.030) & (    0.030) \\\\
-Girl/female &     0.142* &    -0.167** &    -0.131 \\\\
- & (    0.079) & (    0.069) & (    0.092) \\\\
-Black &    -0.309 &     0.318 &    -0.426 \\\\
- & (    0.220) & (    0.215) & (    0.262) \\\\
-Asian &    -0.390* &     0.297* &    -0.300* \\\\
- & (    0.218) & (    0.175) & (    0.157) \\\\
-Mixed &    -0.186 &     0.266 &     0.091 \\\\
- & (    0.177) & (    0.171) & (    0.142) \\\\
-Other ethnicity &    -0.213 &    -0.027 &     0.103 \\\\
- & (    0.199) & (    0.179) & (    0.210) \\\\
-Medium deprivation &     0.218** &     0.002 &     0.134 \\\\
- & (    0.102) & (    0.080) & (    0.106) \\\\
-Least deprived &     0.079 &     0.123 &     0.051 \\\\
- & (    0.110) & (    0.084) & (    0.104) \\\\
-Family gambling exposure &    -0.202** &     0.201*** &     0.282*** \\\\
- & (    0.079) & (    0.068) & (    0.075) \\\\
-Adult care at home: Agree &    -0.080 &     0.082 &     0.225** \\\\
- & (    0.100) & (    0.105) & (    0.108) \\\\
-Adult care at home: Neither agree nor disagree &     0.009 &     0.089 &     0.215 \\\\
- & (    0.175) & (    0.169) & (    0.170) \\\\
-Adult care at home: Disagree &    -0.157 &     0.085 &     0.310 \\\\
- & (    0.382) & (    0.367) & (    0.358) \\\\
-Adult care at home: Strongly disagree &     0.234 &    -0.127 &     0.071 \\\\
- & (    0.268) & (    0.265) & (    0.323) \\\\
-Monetary motive &    -0.450*** &     0.722*** &     0.454*** \\\\
- & (    0.088) & (    0.085) & (    0.074) \\\\
-Entertainment motive &     0.720*** &    -0.127 &     0.021 \\\\
- & (    0.098) & (    0.089) & (    0.127) \\\\
-Loneliness motive &     0.103 &     0.222** &     0.326*** \\\\
- & (    0.114) & (    0.098) & (    0.095) \\\\
-Cognitive motive &     0.367*** &     0.027 &     0.069 \\\\
- & (    0.072) & (    0.074) & (    0.092) \\\\
-Boredom motive &     0.412*** &    -0.007 &     0.307*** \\\\
- & (    0.078) & (    0.081) & (    0.095) \\\\
-Survey year 2023 &     0.186* &    -0.139* &    -0.019 \\\\
- & (    0.103) & (    0.079) & (    0.093) \\\\
-Survey year 2024 &     0.138 &    -0.167** &     0.213** \\\\
- & (    0.090) & (    0.080) & (    0.105) \\\\
+ & \multicolumn{3}{c}{Arcade gambling} & \multicolumn{3}{c}{Informal gambling} & \multicolumn{3}{c}{Age-restricted gambling} \\\\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+Variable & I & II & III & I & II & III & I & II & III \\\\
 \midrule
-\multicolumn{4}{l}{\textbf{Cross-equation correlations}} \\\\
-rho(arcade, informal) & \multicolumn{3}{c}{   -0.748 [p=    0.000; chi2=   233.09]} \\\\
-rho(arcade, age-restricted) & \multicolumn{3}{c}{   -0.232 [p=    0.000; chi2=    25.12]} \\\\
-rho(informal, age-restricted) & \multicolumn{3}{c}{   -0.044 [p=    0.333; chi2=     0.94]} \\\\
-Joint test all correlations = 0 & \multicolumn{3}{c}{chi2=   396.44; p=    0.000} \\\\
-Observations &     1,837 &     1,837 &     1,837 \\\\
+Exact age &    -0.114*** &    -0.113*** &    -0.127*** &     0.093*** &     0.092*** &     0.105*** &     0.000 &    -0.006 &    -0.003 \\\\
+ & (    0.035) & (    0.035) & (    0.037) & (    0.030) & (    0.030) & (    0.030) & (    0.030) & (    0.030) & (    0.030) \\\\
+Girl/female &     0.118 &     0.106 &     0.142* &    -0.228*** &    -0.229*** &    -0.167** &    -0.180** &    -0.189** &    -0.131 \\\\
+ & (    0.081) & (    0.082) & (    0.079) & (    0.067) & (    0.068) & (    0.069) & (    0.085) & (    0.091) & (    0.092) \\\\
+Black &    -0.366* &    -0.386* &    -0.309 &     0.258 &     0.290 &     0.318 &    -0.449* &    -0.444* &    -0.426 \\\\
+ & (    0.205) & (    0.206) & (    0.220) & (    0.214) & (    0.218) & (    0.215) & (    0.230) & (    0.243) & (    0.262) \\\\
+Asian &    -0.334* &    -0.361* &    -0.390* &     0.226 &     0.278* &     0.297* &    -0.334** &    -0.283* &    -0.300* \\\\
+ & (    0.196) & (    0.202) & (    0.218) & (    0.164) & (    0.165) & (    0.175) & (    0.152) & (    0.152) & (    0.157) \\\\
+Mixed &    -0.250 &    -0.251 &    -0.186 &     0.279* &     0.293* &     0.266 &     0.050 &     0.080 &     0.091 \\\\
+ & (    0.169) & (    0.170) & (    0.177) & (    0.163) & (    0.168) & (    0.171) & (    0.143) & (    0.141) & (    0.142) \\\\
+Other ethnicity &    -0.224 &    -0.248 &    -0.213 &    -0.022 &     0.021 &    -0.027 &     0.080 &     0.121 &     0.103 \\\\
+ & (    0.206) & (    0.208) & (    0.199) & (    0.180) & (    0.180) & (    0.179) & (    0.221) & (    0.209) & (    0.210) \\\\
+Medium deprivation &     0.209** &     0.205** &     0.218** &    -0.070 &    -0.063 &     0.002 &     0.024 &     0.040 &     0.134 \\\\
+ & (    0.101) & (    0.103) & (    0.102) & (    0.088) & (    0.086) & (    0.080) & (    0.107) & (    0.110) & (    0.106) \\\\
+Least deprived &     0.109 &     0.097 &     0.079 &     0.010 &     0.030 &     0.123 &    -0.062 &    -0.037 &     0.051 \\\\
+ & (    0.105) & (    0.107) & (    0.110) & (    0.084) & (    0.082) & (    0.084) & (    0.107) & (    0.109) & (    0.104) \\\\
+Family gambling exposure &  &    -0.130* &    -0.202** &  &     0.303*** &     0.201*** &  &     0.408*** &     0.282*** \\\\
+ &  & (    0.076) & (    0.079) &  & (    0.068) & (    0.068) &  & (    0.073) & (    0.075) \\\\
+Adult care at home: Agree &  &     0.035 &    -0.080 &  &     0.134 &     0.082 &  &     0.288*** &     0.225** \\\\
+ &  & (    0.093) & (    0.100) &  & (    0.102) & (    0.105) &  & (    0.105) & (    0.108) \\\\
+Adult care at home: Neither agree nor disagree &  &     0.054 &     0.009 &  &     0.198 &     0.089 &  &     0.321* &     0.215 \\\\
+ &  & (    0.173) & (    0.175) &  & (    0.160) & (    0.169) &  & (    0.165) & (    0.170) \\\\
+Adult care at home: Disagree &  &    -0.170 &    -0.157 &  &     0.001 &     0.085 &  &     0.298 &     0.310 \\\\
+ &  & (    0.350) & (    0.382) &  & (    0.358) & (    0.367) &  & (    0.325) & (    0.358) \\\\
+Adult care at home: Strongly disagree &  &     0.216 &     0.234 &  &    -0.145 &    -0.127 &  &     0.057 &     0.071 \\\\
+ &  & (    0.326) & (    0.268) &  & (    0.310) & (    0.265) &  & (    0.296) & (    0.323) \\\\
+Monetary motive &  &  &    -0.450*** &  &  &     0.722*** &  &  &     0.454*** \\\\
+ &  &  & (    0.088) &  &  & (    0.085) &  &  & (    0.074) \\\\
+Entertainment motive &  &  &     0.720*** &  &  &    -0.127 &  &  &     0.021 \\\\
+ &  &  & (    0.098) &  &  & (    0.089) &  &  & (    0.127) \\\\
+Loneliness motive &  &  &     0.103 &  &  &     0.222** &  &  &     0.326*** \\\\
+ &  &  & (    0.114) &  &  & (    0.098) &  &  & (    0.095) \\\\
+Cognitive motive &  &  &     0.367*** &  &  &     0.027 &  &  &     0.069 \\\\
+ &  &  & (    0.072) &  &  & (    0.074) &  &  & (    0.092) \\\\
+Boredom motive &  &  &     0.412*** &  &  &    -0.007 &  &  &     0.307*** \\\\
+ &  &  & (    0.078) &  &  & (    0.081) &  &  & (    0.095) \\\\
+Survey year 2023 &  &  &     0.186* &  &  &    -0.139* &  &  &    -0.019 \\\\
+ &  &  & (    0.103) &  &  & (    0.079) &  &  & (    0.093) \\\\
+Survey year 2024 &  &  &     0.138 &  &  &    -0.167** &  &  &     0.213** \\\\
+ &  &  & (    0.090) &  &  & (    0.080) &  &  & (    0.105) \\\\
+\midrule
+Demographic controls & Yes & Yes & Yes & Yes & Yes & Yes & Yes & Yes & Yes \\\\
+Family environment controls & No & Yes & Yes & No & Yes & Yes & No & Yes & Yes \\\\
+Gambling motives controls & No & No & Yes & No & No & Yes & No & No & Yes \\\\
+Survey year fixed effects & No & No & Yes & No & No & Yes & No & No & Yes \\\\
+Observations &     1,837 &     1,837 &     1,837 &     1,837 &     1,837 &     1,837 &     1,837 &     1,837 &     1,837 \\\\
+\midrule
+\multicolumn{10}{l}{\textbf{Latent-error correlations from full specification (III)}} \\\\
+rho(arcade, informal) & \multicolumn{9}{c}{   -0.748 [p=    0.000; chi2=   233.09]} \\\\
+rho(arcade, age-restricted) & \multicolumn{9}{c}{   -0.232 [p=    0.000; chi2=    25.12]} \\\\
+rho(informal, age-restricted) & \multicolumn{9}{c}{   -0.044 [p=    0.333; chi2=     0.94]} \\\\
+Joint test all correlations = 0 & \multicolumn{9}{c}{chi2=   396.44; p=    0.000} \\\\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
 \begin{tablenotes}[flushleft]
 \footnotesize
-\item Notes: Entries are coefficients from the full trivariate multivariate probit specification. Standard errors are clustered at the wave-specific school level. Omitted categories are boy/male, white ethnicity, the most deprived group, strongly agree for adult care at home, and survey year 2022. The lower panel reports latent-error correlations and corresponding chi-square tests.
+\item Notes: Entries are coefficients from trivariate multivariate probit models estimated separately for progressive specifications I to III. I includes demographic controls only. II adds family environment controls. III adds gambling motives and survey year fixed effects. Standard errors are clustered at the wave-specific school level. The lower panel reports latent-error correlations and corresponding chi-square tests from the full specification only. The three gambling outcomes are overlapping rather than mutually exclusive.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}

@@ -1,17 +1,18 @@
 /*******************************************************************************
 Project: Family, Motivation and Harm
 Do file: 08_tables_main.do
-Date: 22 Mar 2026
+Date: 23 Mar 2026
 Author: Kevin Kim
 
 Purpose:
 1. Produce NBER-style working-paper tables
 2. Separate main-text and appendix roles clearly
-3. Show all core regressors in main participation table
-4. Show progressive harm specifications in main text
-5. Show progressive multivariate probit in main text
-6. Export standalone LaTeX fragments without user-written table packages
-7. Keep code transparent and easy to debug
+3. Main participation table: full AME specification
+4. Main harm table: progressive specifications with compact design
+5. Main mvprobit table: progressive grouped design
+6. Appendix tables: full coefficients
+7. Export standalone LaTeX fragments without user-written table packages
+8. Keep code transparent and easy to debug
 
 Required LaTeX packages:
 \usepackage{booktabs,threeparttable,tabularx,multirow,dcolumn,adjustbox}
@@ -392,37 +393,6 @@ program define _coef_row3
     file write `handle' " & `s1' & `s2' & `s3' \\\\" _n
 end
 
-capture program drop _coef_row4
-program define _coef_row4
-    syntax , HANDLE(name) LABEL(string) ///
-        MODEL1(name) COEF1(string) ///
-        MODEL2(name) COEF2(string) ///
-        MODEL3(name) COEF3(string) ///
-        MODEL4(name) COEF4(string)
-
-    quietly _coef_parts, model(`model1') coef(`"`coef1'"')
-    local b1 `"`r(b)'"'
-    local s1 `"`r(se)'"'
-
-    quietly _coef_parts, model(`model2') coef(`"`coef2'"')
-    local b2 `"`r(b)'"'
-    local s2 `"`r(se)'"'
-
-    quietly _coef_parts, model(`model3') coef(`"`coef3'"')
-    local b3 `"`r(b)'"'
-    local s3 `"`r(se)'"'
-
-    quietly _coef_parts, model(`model4') coef(`"`coef4'"')
-    local b4 `"`r(b)'"'
-    local s4 `"`r(se)'"'
-
-    quietly _tex_escape, text(`"`label'"')
-    local lab `"`r(text)'"'
-
-    file write `handle' "`lab' & `b1' & `b2' & `b3' & `b4' \\\\" _n
-    file write `handle' " & `s1' & `s2' & `s3' & `s4' \\\\" _n
-end
-
 capture program drop _coef_row5
 program define _coef_row5
     syntax , HANDLE(name) LABEL(string) ///
@@ -555,32 +525,6 @@ program define _stat_row3
     file write `handle' "`lab' & `c1' & `c2' & `c3' \\\\" _n
 end
 
-capture program drop _stat_row4
-program define _stat_row4
-    syntax , HANDLE(name) LABEL(string) ///
-        MODEL1(name) STAT1(string) ///
-        MODEL2(name) STAT2(string) ///
-        MODEL3(name) STAT3(string) ///
-        MODEL4(name) STAT4(string)
-
-    quietly _stat_string, model(`model1') stat(`"`stat1'"')
-    local c1 `"`r(out)'"'
-
-    quietly _stat_string, model(`model2') stat(`"`stat2'"')
-    local c2 `"`r(out)'"'
-
-    quietly _stat_string, model(`model3') stat(`"`stat3'"')
-    local c3 `"`r(out)'"'
-
-    quietly _stat_string, model(`model4') stat(`"`stat4'"')
-    local c4 `"`r(out)'"'
-
-    quietly _tex_escape, text(`"`label'"')
-    local lab `"`r(text)'"'
-
-    file write `handle' "`lab' & `c1' & `c2' & `c3' & `c4' \\\\" _n
-end
-
 capture program drop _stat_row5
 program define _stat_row5
     syntax , HANDLE(name) LABEL(string) ///
@@ -592,16 +536,12 @@ program define _stat_row5
 
     quietly _stat_string, model(`model1') stat(`"`stat1'"')
     local c1 `"`r(out)'"'
-
     quietly _stat_string, model(`model2') stat(`"`stat2'"')
     local c2 `"`r(out)'"'
-
     quietly _stat_string, model(`model3') stat(`"`stat3'"')
     local c3 `"`r(out)'"'
-
     quietly _stat_string, model(`model4') stat(`"`stat4'"')
     local c4 `"`r(out)'"'
-
     quietly _stat_string, model(`model5') stat(`"`stat5'"')
     local c5 `"`r(out)'"'
 
@@ -707,10 +647,6 @@ if _rc != 0 {
 
 *===============================================================================
 * 3. Table 1. Descriptive statistics
-*    Two-panel design:
-*    Panel A participation sample
-*    Panel B harm sample
-*    Survey-weighted means / proportions with unweighted N
 *===============================================================================
 
 use "${processed}/ypgs_2022_2024_common_analysis.dta", clear
@@ -746,13 +682,9 @@ _write_table_open4, handle(desc) ///
 file write desc " & Full sample & Arcade gambling & Informal gambling & Age-restricted gambling \\\\" _n
 file write desc "\midrule" _n
 
-*----------------------------------
-* Panel A. Participation sample
-*----------------------------------
 _panel_title4, handle(desc) text("Panel A. Participation sample")
 
 _italic_row4, handle(desc) text("Continuous variables")
-
 quietly _mean_to_local_w Exactage if samp_rq1 == 1 [pw=w_rq1]
 local p_full_exactage `"`r(mean)'"'
 quietly _mean_to_local_w Exactage if samp_rq1 == 1 & g1_any == 1 [pw=w_rq1]
@@ -765,7 +697,6 @@ _desc_row4, handle(desc) label("Exact age") ///
     c1("`p_full_exactage'") c2("`p_g1_exactage'") c3("`p_g2_exactage'") c4("`p_g3_exactage'")
 
 _italic_row4, handle(desc) text("Demographic variables")
-
 quietly _prop_to_local_w female if samp_rq1 == 1 [pw=w_rq1]
 local p_full_female `"`r(mean)'"'
 quietly _prop_to_local_w female if samp_rq1 == 1 & g1_any == 1 [pw=w_rq1]
@@ -855,7 +786,6 @@ _desc_row4, handle(desc) label("Least deprived") ///
     c1("`p_full_imdleast'") c2("`p_g1_imdleast'") c3("`p_g2_imdleast'") c4("`p_g3_imdleast'")
 
 _italic_row4, handle(desc) text("Family environment variables")
-
 quietly _prop_to_local_w famgam_yes if samp_rq1 == 1 [pw=w_rq1]
 local p_full_famgam `"`r(mean)'"'
 quietly _prop_to_local_w famgam_yes if samp_rq1 == 1 & g1_any == 1 [pw=w_rq1]
@@ -912,7 +842,6 @@ _desc_row4, handle(desc) label("Adult care at home: Strongly disagree") ///
     c1("`p_full_caresdisagree'") c2("`p_g1_caresdisagree'") c3("`p_g2_caresdisagree'") c4("`p_g3_caresdisagree'")
 
 _italic_row4, handle(desc) text("Gambling motives")
-
 quietly _prop_to_local_w Motive1 if samp_rq1 == 1 [pw=w_rq1]
 local p_full_m1 `"`r(mean)'"'
 quietly _prop_to_local_w Motive1 if samp_rq1 == 1 & g1_any == 1 [pw=w_rq1]
@@ -980,13 +909,9 @@ local n_p_g3 : display %9.0fc r(N)
 _desc_row4, handle(desc) label("Observations") ///
     c1("`n_p_full'") c2("`n_p_g1'") c3("`n_p_g2'") c4("`n_p_g3'")
 
-*----------------------------------
-* Panel B. Harm sample
-*----------------------------------
 _panel_title4, handle(desc) text("Panel B. Harm sample")
 
 _italic_row4, handle(desc) text("Outcome and key regressors")
-
 quietly _mean_to_local_w dsm_total if samp_main == 1 [pw=w_main]
 local h_full_dsm `"`r(mean)'"'
 quietly _mean_to_local_w dsm_total if samp_main == 1 & g1_any == 1 [pw=w_main]
@@ -1010,7 +935,6 @@ _desc_row4, handle(desc) label("Exact age") ///
     c1("`h_full_exactage'") c2("`h_g1_exactage'") c3("`h_g2_exactage'") c4("`h_g3_exactage'")
 
 _italic_row4, handle(desc) text("Participation variables")
-
 quietly _prop_to_local_w g1_any if samp_main == 1 [pw=w_main]
 local h_full_g1 `"`r(mean)'"'
 quietly _prop_to_local_w g1_any if samp_main == 1 & g1_any == 1 [pw=w_main]
@@ -1045,7 +969,6 @@ _desc_row4, handle(desc) label("Age-restricted gambling (any)") ///
     c1("`h_full_g3'") c2("`h_g1_g3'") c3("`h_g2_g3'") c4("`h_g3_g3'")
 
 _italic_row4, handle(desc) text("Demographic variables")
-
 quietly _prop_to_local_w female if samp_main == 1 [pw=w_main]
 local h_full_female `"`r(mean)'"'
 quietly _prop_to_local_w female if samp_main == 1 & g1_any == 1 [pw=w_main]
@@ -1135,7 +1058,6 @@ _desc_row4, handle(desc) label("Least deprived") ///
     c1("`h_full_imdleast'") c2("`h_g1_imdleast'") c3("`h_g2_imdleast'") c4("`h_g3_imdleast'")
 
 _italic_row4, handle(desc) text("Family environment variables")
-
 quietly _prop_to_local_w famgam_yes if samp_main == 1 [pw=w_main]
 local h_full_famgam `"`r(mean)'"'
 quietly _prop_to_local_w famgam_yes if samp_main == 1 & g1_any == 1 [pw=w_main]
@@ -1192,7 +1114,6 @@ _desc_row4, handle(desc) label("Adult care at home: Strongly disagree") ///
     c1("`h_full_caresdisagree'") c2("`h_g1_caresdisagree'") c3("`h_g2_caresdisagree'") c4("`h_g3_caresdisagree'")
 
 _italic_row4, handle(desc) text("Gambling motives")
-
 quietly _prop_to_local_w Motive1 if samp_main == 1 [pw=w_main]
 local h_full_m1 `"`r(mean)'"'
 quietly _prop_to_local_w Motive1 if samp_main == 1 & g1_any == 1 [pw=w_main]
@@ -1279,9 +1200,6 @@ assert !missing(Motive1, Motive2, Motive3, Motive4, Motive5)
 assert !missing(survey_year, school_cluster, w_rq1)
 assert w_rq1 > 0
 
-*-----------------------
-* Full participation AME
-*-----------------------
 quietly probit g1_any c.Exactage i.gender i.Ethnicity i.imd ///
     i.famgam_yes i.adultcaresx ///
     i.Motive1 i.Motive2 i.Motive3 i.Motive4 i.Motive5 ///
@@ -1309,9 +1227,6 @@ quietly margins, dydx(Exactage 2.gender 2.Ethnicity 3.Ethnicity 4.Ethnicity 5.Et
     1.Motive1 1.Motive2 1.Motive3 1.Motive4 1.Motive5 2023.survey_year 2024.survey_year) post
 estimates store part_reg_full
 
-*-----------------------
-* Progressive participation AME for A1
-*-----------------------
 quietly probit g1_any c.Exactage i.gender i.Ethnicity i.imd [pw=w_rq1], vce(cluster school_cluster)
 quietly margins, dydx(Exactage 2.gender 2.Ethnicity 3.Ethnicity 4.Ethnicity 5.Ethnicity 2.imd 3.imd) post
 estimates store g1_s1
@@ -1381,9 +1296,6 @@ assert !missing(Motive1, Motive2, Motive3, Motive4, Motive5)
 assert !missing(survey_year, school_cluster, w_main)
 assert w_main > 0
 
-*-----------------------
-* Full harm models
-*-----------------------
 quietly reg dsm_total i.g1_any i.g2_any i.g3_any ///
     c.Exactage i.gender i.Ethnicity i.imd ///
     i.famgam_yes i.adultcaresx ///
@@ -1397,42 +1309,29 @@ quietly nbreg dsm_total i.g1_any i.g2_any i.g3_any ///
     i.Motive1 i.Motive2 i.Motive3 i.Motive4 i.Motive5 ///
     i.survey_year [pw=w_main], vce(cluster school_cluster)
 estimates store harm_nb_full_coef
-
 quietly margins, dydx(1.g1_any 1.g2_any 1.g3_any) post
 estimates store harm_nb_full_ame
 
-*-----------------------
-* Progressive harm models
-* Main text: OLS coeff + NB AME
-* Appendix: OLS coeff + NB coeff
-*-----------------------
-
-* (1) No controls
 quietly reg dsm_total i.g1_any i.g2_any i.g3_any [pw=w_main], vce(cluster school_cluster)
 estimates store ho0
-
 quietly nbreg dsm_total i.g1_any i.g2_any i.g3_any [pw=w_main], vce(cluster school_cluster)
 estimates store hn0_coef
 quietly margins, dydx(1.g1_any 1.g2_any 1.g3_any) post
 estimates store hn0_ame
 
-* (2) + demographics
 quietly reg dsm_total i.g1_any i.g2_any i.g3_any ///
     c.Exactage i.gender i.Ethnicity i.imd [pw=w_main], vce(cluster school_cluster)
 estimates store ho1
-
 quietly nbreg dsm_total i.g1_any i.g2_any i.g3_any ///
     c.Exactage i.gender i.Ethnicity i.imd [pw=w_main], vce(cluster school_cluster)
 estimates store hn1_coef
 quietly margins, dydx(1.g1_any 1.g2_any 1.g3_any) post
 estimates store hn1_ame
 
-* (3) + family
 quietly reg dsm_total i.g1_any i.g2_any i.g3_any ///
     c.Exactage i.gender i.Ethnicity i.imd ///
     i.famgam_yes i.adultcaresx [pw=w_main], vce(cluster school_cluster)
 estimates store ho2
-
 quietly nbreg dsm_total i.g1_any i.g2_any i.g3_any ///
     c.Exactage i.gender i.Ethnicity i.imd ///
     i.famgam_yes i.adultcaresx [pw=w_main], vce(cluster school_cluster)
@@ -1440,14 +1339,12 @@ estimates store hn2_coef
 quietly margins, dydx(1.g1_any 1.g2_any 1.g3_any) post
 estimates store hn2_ame
 
-* (4) + motives
 quietly reg dsm_total i.g1_any i.g2_any i.g3_any ///
     c.Exactage i.gender i.Ethnicity i.imd ///
     i.famgam_yes i.adultcaresx ///
     i.Motive1 i.Motive2 i.Motive3 i.Motive4 i.Motive5 ///
     [pw=w_main], vce(cluster school_cluster)
 estimates store ho3
-
 quietly nbreg dsm_total i.g1_any i.g2_any i.g3_any ///
     c.Exactage i.gender i.Ethnicity i.imd ///
     i.famgam_yes i.adultcaresx ///
@@ -1457,14 +1354,12 @@ estimates store hn3_coef
 quietly margins, dydx(1.g1_any 1.g2_any 1.g3_any) post
 estimates store hn3_ame
 
-* (5) full
 quietly reg dsm_total i.g1_any i.g2_any i.g3_any ///
     c.Exactage i.gender i.Ethnicity i.imd ///
     i.famgam_yes i.adultcaresx ///
     i.Motive1 i.Motive2 i.Motive3 i.Motive4 i.Motive5 ///
     i.survey_year [pw=w_main], vce(cluster school_cluster)
 estimates store ho4
-
 quietly nbreg dsm_total i.g1_any i.g2_any i.g3_any ///
     c.Exactage i.gender i.Ethnicity i.imd ///
     i.famgam_yes i.adultcaresx ///
@@ -1493,7 +1388,6 @@ else {
     assert !missing(survey_year, school_cluster, w_rq1)
     assert w_rq1 > 0
 
-    * I. Demographics
     quietly mvprobit ///
         (g1_any = c.Exactage i.gender i.Ethnicity i.imd) ///
         (g2_any = c.Exactage i.gender i.Ethnicity i.imd) ///
@@ -1501,7 +1395,6 @@ else {
         [pw=w_rq1], vce(cluster school_cluster) draws(500)
     estimates store mvp_s1
 
-    * II. + family
     quietly mvprobit ///
         (g1_any = c.Exactage i.gender i.Ethnicity i.imd i.famgam_yes i.adultcaresx) ///
         (g2_any = c.Exactage i.gender i.Ethnicity i.imd i.famgam_yes i.adultcaresx) ///
@@ -1509,7 +1402,6 @@ else {
         [pw=w_rq1], vce(cluster school_cluster) draws(500)
     estimates store mvp_s2
 
-    * III. Full
     quietly mvprobit ///
         (g1_any = c.Exactage i.gender i.Ethnicity i.imd i.famgam_yes i.adultcaresx i.Motive1 i.Motive2 i.Motive3 i.Motive4 i.Motive5 i.survey_year) ///
         (g2_any = c.Exactage i.gender i.Ethnicity i.imd i.famgam_yes i.adultcaresx i.Motive1 i.Motive2 i.Motive3 i.Motive4 i.Motive5 i.survey_year) ///
@@ -1678,8 +1570,6 @@ file close partmain
 
 *===============================================================================
 * 8. Table 3. Harm main table
-*    Panel A: OLS coefficients
-*    Panel B: Negative binomial average marginal effects
 *===============================================================================
 
 file open harmmain using "out/Table_3_harm_main.tex", write replace text
@@ -1694,15 +1584,12 @@ _panel_title5, handle(harmmain) text("Panel A. OLS")
 
 _coef_row5, handle(harmmain) label("Arcade gambling (any)") ///
     model1(ho0) coef1("1.g1_any") model2(ho1) coef2("1.g1_any") model3(ho2) coef3("1.g1_any") model4(ho3) coef4("1.g1_any") model5(ho4) coef5("1.g1_any")
-
 _coef_row5, handle(harmmain) label("Informal gambling (any)") ///
     model1(ho0) coef1("1.g2_any") model2(ho1) coef2("1.g2_any") model3(ho2) coef3("1.g2_any") model4(ho3) coef4("1.g2_any") model5(ho4) coef5("1.g2_any")
-
 _coef_row5, handle(harmmain) label("Age-restricted gambling (any)") ///
     model1(ho0) coef1("1.g3_any") model2(ho1) coef2("1.g3_any") model3(ho2) coef3("1.g3_any") model4(ho3) coef4("1.g3_any") model5(ho4) coef5("1.g3_any")
 
 file write harmmain "\midrule" _n
-
 _yesno_row5, handle(harmmain) label("Demographic controls") ///
     c1("No") c2("Yes") c3("Yes") c4("Yes") c5("Yes")
 _yesno_row5, handle(harmmain) label("Family environment controls") ///
@@ -1721,15 +1608,12 @@ _panel_title5, handle(harmmain) text("Panel B. Negative binomial average margina
 
 _coef_row5, handle(harmmain) label("Arcade gambling (any)") ///
     model1(hn0_ame) coef1("1.g1_any") model2(hn1_ame) coef2("1.g1_any") model3(hn2_ame) coef3("1.g1_any") model4(hn3_ame) coef4("1.g1_any") model5(hn4_ame) coef5("1.g1_any")
-
 _coef_row5, handle(harmmain) label("Informal gambling (any)") ///
     model1(hn0_ame) coef1("1.g2_any") model2(hn1_ame) coef2("1.g2_any") model3(hn2_ame) coef3("1.g2_any") model4(hn3_ame) coef4("1.g2_any") model5(hn4_ame) coef5("1.g2_any")
-
 _coef_row5, handle(harmmain) label("Age-restricted gambling (any)") ///
     model1(hn0_ame) coef1("1.g3_any") model2(hn1_ame) coef2("1.g3_any") model3(hn2_ame) coef3("1.g3_any") model4(hn3_ame) coef4("1.g3_any") model5(hn4_ame) coef5("1.g3_any")
 
 file write harmmain "\midrule" _n
-
 _yesno_row5, handle(harmmain) label("Demographic controls") ///
     c1("No") c2("Yes") c3("Yes") c4("Yes") c5("Yes")
 _yesno_row5, handle(harmmain) label("Family environment controls") ///
@@ -1751,10 +1635,9 @@ file close harmmain
 
 *===============================================================================
 * 9. Table 4. MVProbit main table
-*    Progressive grouped design: I demographics, II + family, III full
 *===============================================================================
 
-capture noisily estimates restore mvp_full
+capture estimates restore mvp_full
 if _rc == 0 {
 
     file open mvpmain using "out/Table_4_mvprobit_main.tex", write replace text
@@ -1829,7 +1712,6 @@ if _rc == 0 {
 
 *===============================================================================
 * 10. Appendix Table A1. Progressive participation full
-*    All coefficients, grouped 9-column layout
 *===============================================================================
 
 file open a1p using "out/Table_A1_progressive_participation_full.tex", write replace text
@@ -1945,7 +1827,6 @@ file close a1p
 
 *===============================================================================
 * 11. Appendix Table A2. Progressive harm full
-*    All coefficients
 *===============================================================================
 
 file open a2h using "out/Table_A2_progressive_harm_full.tex", write replace text
@@ -2305,49 +2186,145 @@ file close a4h
 * 14. Appendix Table A5. MVProbit full
 *===============================================================================
 
-capture noisily estimates restore mvp_full
+capture estimates restore mvp_full
 if _rc == 0 {
 
     file open a5m using "out/Table_A5_mvprobit_full.tex", write replace text
 
-    _write_table_open3, handle(a5m) ///
-        caption("Trivariate multivariate probit: full specification") ///
+    _write_table_open9, handle(a5m) ///
+        caption("Trivariate multivariate probit: progressive specifications") ///
         label("tab:mvprobit_full")
 
-    file write a5m " & Arcade & Informal & Age-restricted \\\\" _n
+    file write a5m " & \multicolumn{3}{c}{Arcade gambling} & \multicolumn{3}{c}{Informal gambling} & \multicolumn{3}{c}{Age-restricted gambling} \\\\" _n
+    file write a5m "\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}" _n
+    file write a5m "Variable & I & II & III & I & II & III & I & II & III \\\\" _n
+    file write a5m "\midrule" _n
 
-    _coef_row3, handle(a5m) label("Exact age") model1(mvp_full) coef1("g1_any:Exactage") model2(mvp_full) coef2("g2_any:Exactage") model3(mvp_full) coef3("g3_any:Exactage")
-    _coef_row3, handle(a5m) label("Girl/female") model1(mvp_full) coef1("g1_any:2.gender") model2(mvp_full) coef2("g2_any:2.gender") model3(mvp_full) coef3("g3_any:2.gender")
-    _coef_row3, handle(a5m) label("Black") model1(mvp_full) coef1("g1_any:2.Ethnicity") model2(mvp_full) coef2("g2_any:2.Ethnicity") model3(mvp_full) coef3("g3_any:2.Ethnicity")
-    _coef_row3, handle(a5m) label("Asian") model1(mvp_full) coef1("g1_any:3.Ethnicity") model2(mvp_full) coef2("g2_any:3.Ethnicity") model3(mvp_full) coef3("g3_any:3.Ethnicity")
-    _coef_row3, handle(a5m) label("Mixed") model1(mvp_full) coef1("g1_any:4.Ethnicity") model2(mvp_full) coef2("g2_any:4.Ethnicity") model3(mvp_full) coef3("g3_any:4.Ethnicity")
-    _coef_row3, handle(a5m) label("Other ethnicity") model1(mvp_full) coef1("g1_any:5.Ethnicity") model2(mvp_full) coef2("g2_any:5.Ethnicity") model3(mvp_full) coef3("g3_any:5.Ethnicity")
-    _coef_row3, handle(a5m) label("Medium deprivation") model1(mvp_full) coef1("g1_any:2.imd") model2(mvp_full) coef2("g2_any:2.imd") model3(mvp_full) coef3("g3_any:2.imd")
-    _coef_row3, handle(a5m) label("Least deprived") model1(mvp_full) coef1("g1_any:3.imd") model2(mvp_full) coef2("g2_any:3.imd") model3(mvp_full) coef3("g3_any:3.imd")
-    _coef_row3, handle(a5m) label("Family gambling exposure") model1(mvp_full) coef1("g1_any:1.famgam_yes") model2(mvp_full) coef2("g2_any:1.famgam_yes") model3(mvp_full) coef3("g3_any:1.famgam_yes")
-    _coef_row3, handle(a5m) label("Adult care at home: Agree") model1(mvp_full) coef1("g1_any:2.adultcaresx") model2(mvp_full) coef2("g2_any:2.adultcaresx") model3(mvp_full) coef3("g3_any:2.adultcaresx")
-    _coef_row3, handle(a5m) label("Adult care at home: Neither agree nor disagree") model1(mvp_full) coef1("g1_any:3.adultcaresx") model2(mvp_full) coef2("g2_any:3.adultcaresx") model3(mvp_full) coef3("g3_any:3.adultcaresx")
-    _coef_row3, handle(a5m) label("Adult care at home: Disagree") model1(mvp_full) coef1("g1_any:4.adultcaresx") model2(mvp_full) coef2("g2_any:4.adultcaresx") model3(mvp_full) coef3("g3_any:4.adultcaresx")
-    _coef_row3, handle(a5m) label("Adult care at home: Strongly disagree") model1(mvp_full) coef1("g1_any:5.adultcaresx") model2(mvp_full) coef2("g2_any:5.adultcaresx") model3(mvp_full) coef3("g3_any:5.adultcaresx")
-    _coef_row3, handle(a5m) label("Monetary motive") model1(mvp_full) coef1("g1_any:1.Motive1") model2(mvp_full) coef2("g2_any:1.Motive1") model3(mvp_full) coef3("g3_any:1.Motive1")
-    _coef_row3, handle(a5m) label("Entertainment motive") model1(mvp_full) coef1("g1_any:1.Motive2") model2(mvp_full) coef2("g2_any:1.Motive2") model3(mvp_full) coef3("g3_any:1.Motive2")
-    _coef_row3, handle(a5m) label("Loneliness motive") model1(mvp_full) coef1("g1_any:1.Motive3") model2(mvp_full) coef2("g2_any:1.Motive3") model3(mvp_full) coef3("g3_any:1.Motive3")
-    _coef_row3, handle(a5m) label("Cognitive motive") model1(mvp_full) coef1("g1_any:1.Motive4") model2(mvp_full) coef2("g2_any:1.Motive4") model3(mvp_full) coef3("g3_any:1.Motive4")
-    _coef_row3, handle(a5m) label("Boredom motive") model1(mvp_full) coef1("g1_any:1.Motive5") model2(mvp_full) coef2("g2_any:1.Motive5") model3(mvp_full) coef3("g3_any:1.Motive5")
-    _coef_row3, handle(a5m) label("Survey year 2023") model1(mvp_full) coef1("g1_any:2023.survey_year") model2(mvp_full) coef2("g2_any:2023.survey_year") model3(mvp_full) coef3("g3_any:2023.survey_year")
-    _coef_row3, handle(a5m) label("Survey year 2024") model1(mvp_full) coef1("g1_any:2024.survey_year") model2(mvp_full) coef2("g2_any:2024.survey_year") model3(mvp_full) coef3("g3_any:2024.survey_year")
+    _coef_row9, handle(a5m) label("Exact age") ///
+        model1(mvp_s1) coef1("g1_any:Exactage") model2(mvp_s2) coef2("g1_any:Exactage") model3(mvp_s3) coef3("g1_any:Exactage") ///
+        model4(mvp_s1) coef4("g2_any:Exactage") model5(mvp_s2) coef5("g2_any:Exactage") model6(mvp_s3) coef6("g2_any:Exactage") ///
+        model7(mvp_s1) coef7("g3_any:Exactage") model8(mvp_s2) coef8("g3_any:Exactage") model9(mvp_s3) coef9("g3_any:Exactage")
+
+    _coef_row9, handle(a5m) label("Girl/female") ///
+        model1(mvp_s1) coef1("g1_any:2.gender") model2(mvp_s2) coef2("g1_any:2.gender") model3(mvp_s3) coef3("g1_any:2.gender") ///
+        model4(mvp_s1) coef4("g2_any:2.gender") model5(mvp_s2) coef5("g2_any:2.gender") model6(mvp_s3) coef6("g2_any:2.gender") ///
+        model7(mvp_s1) coef7("g3_any:2.gender") model8(mvp_s2) coef8("g3_any:2.gender") model9(mvp_s3) coef9("g3_any:2.gender")
+
+    _coef_row9, handle(a5m) label("Black") ///
+        model1(mvp_s1) coef1("g1_any:2.Ethnicity") model2(mvp_s2) coef2("g1_any:2.Ethnicity") model3(mvp_s3) coef3("g1_any:2.Ethnicity") ///
+        model4(mvp_s1) coef4("g2_any:2.Ethnicity") model5(mvp_s2) coef5("g2_any:2.Ethnicity") model6(mvp_s3) coef6("g2_any:2.Ethnicity") ///
+        model7(mvp_s1) coef7("g3_any:2.Ethnicity") model8(mvp_s2) coef8("g3_any:2.Ethnicity") model9(mvp_s3) coef9("g3_any:2.Ethnicity")
+
+    _coef_row9, handle(a5m) label("Asian") ///
+        model1(mvp_s1) coef1("g1_any:3.Ethnicity") model2(mvp_s2) coef2("g1_any:3.Ethnicity") model3(mvp_s3) coef3("g1_any:3.Ethnicity") ///
+        model4(mvp_s1) coef4("g2_any:3.Ethnicity") model5(mvp_s2) coef5("g2_any:3.Ethnicity") model6(mvp_s3) coef6("g2_any:3.Ethnicity") ///
+        model7(mvp_s1) coef7("g3_any:3.Ethnicity") model8(mvp_s2) coef8("g3_any:3.Ethnicity") model9(mvp_s3) coef9("g3_any:3.Ethnicity")
+
+    _coef_row9, handle(a5m) label("Mixed") ///
+        model1(mvp_s1) coef1("g1_any:4.Ethnicity") model2(mvp_s2) coef2("g1_any:4.Ethnicity") model3(mvp_s3) coef3("g1_any:4.Ethnicity") ///
+        model4(mvp_s1) coef4("g2_any:4.Ethnicity") model5(mvp_s2) coef5("g2_any:4.Ethnicity") model6(mvp_s3) coef6("g2_any:4.Ethnicity") ///
+        model7(mvp_s1) coef7("g3_any:4.Ethnicity") model8(mvp_s2) coef8("g3_any:4.Ethnicity") model9(mvp_s3) coef9("g3_any:4.Ethnicity")
+
+    _coef_row9, handle(a5m) label("Other ethnicity") ///
+        model1(mvp_s1) coef1("g1_any:5.Ethnicity") model2(mvp_s2) coef2("g1_any:5.Ethnicity") model3(mvp_s3) coef3("g1_any:5.Ethnicity") ///
+        model4(mvp_s1) coef4("g2_any:5.Ethnicity") model5(mvp_s2) coef5("g2_any:5.Ethnicity") model6(mvp_s3) coef6("g2_any:5.Ethnicity") ///
+        model7(mvp_s1) coef7("g3_any:5.Ethnicity") model8(mvp_s2) coef8("g3_any:5.Ethnicity") model9(mvp_s3) coef9("g3_any:5.Ethnicity")
+
+    _coef_row9, handle(a5m) label("Medium deprivation") ///
+        model1(mvp_s1) coef1("g1_any:2.imd") model2(mvp_s2) coef2("g1_any:2.imd") model3(mvp_s3) coef3("g1_any:2.imd") ///
+        model4(mvp_s1) coef4("g2_any:2.imd") model5(mvp_s2) coef5("g2_any:2.imd") model6(mvp_s3) coef6("g2_any:2.imd") ///
+        model7(mvp_s1) coef7("g3_any:2.imd") model8(mvp_s2) coef8("g3_any:2.imd") model9(mvp_s3) coef9("g3_any:2.imd")
+
+    _coef_row9, handle(a5m) label("Least deprived") ///
+        model1(mvp_s1) coef1("g1_any:3.imd") model2(mvp_s2) coef2("g1_any:3.imd") model3(mvp_s3) coef3("g1_any:3.imd") ///
+        model4(mvp_s1) coef4("g2_any:3.imd") model5(mvp_s2) coef5("g2_any:3.imd") model6(mvp_s3) coef6("g2_any:3.imd") ///
+        model7(mvp_s1) coef7("g3_any:3.imd") model8(mvp_s2) coef8("g3_any:3.imd") model9(mvp_s3) coef9("g3_any:3.imd")
+
+    _coef_row9, handle(a5m) label("Family gambling exposure") ///
+        model1(mvp_s1) coef1("__blank__") model2(mvp_s2) coef2("g1_any:1.famgam_yes") model3(mvp_s3) coef3("g1_any:1.famgam_yes") ///
+        model4(mvp_s1) coef4("__blank__") model5(mvp_s2) coef5("g2_any:1.famgam_yes") model6(mvp_s3) coef6("g2_any:1.famgam_yes") ///
+        model7(mvp_s1) coef7("__blank__") model8(mvp_s2) coef8("g3_any:1.famgam_yes") model9(mvp_s3) coef9("g3_any:1.famgam_yes")
+
+    _coef_row9, handle(a5m) label("Adult care at home: Agree") ///
+        model1(mvp_s1) coef1("__blank__") model2(mvp_s2) coef2("g1_any:2.adultcaresx") model3(mvp_s3) coef3("g1_any:2.adultcaresx") ///
+        model4(mvp_s1) coef4("__blank__") model5(mvp_s2) coef5("g2_any:2.adultcaresx") model6(mvp_s3) coef6("g2_any:2.adultcaresx") ///
+        model7(mvp_s1) coef7("__blank__") model8(mvp_s2) coef8("g3_any:2.adultcaresx") model9(mvp_s3) coef9("g3_any:2.adultcaresx")
+
+    _coef_row9, handle(a5m) label("Adult care at home: Neither agree nor disagree") ///
+        model1(mvp_s1) coef1("__blank__") model2(mvp_s2) coef2("g1_any:3.adultcaresx") model3(mvp_s3) coef3("g1_any:3.adultcaresx") ///
+        model4(mvp_s1) coef4("__blank__") model5(mvp_s2) coef5("g2_any:3.adultcaresx") model6(mvp_s3) coef6("g2_any:3.adultcaresx") ///
+        model7(mvp_s1) coef7("__blank__") model8(mvp_s2) coef8("g3_any:3.adultcaresx") model9(mvp_s3) coef9("g3_any:3.adultcaresx")
+
+    _coef_row9, handle(a5m) label("Adult care at home: Disagree") ///
+        model1(mvp_s1) coef1("__blank__") model2(mvp_s2) coef2("g1_any:4.adultcaresx") model3(mvp_s3) coef3("g1_any:4.adultcaresx") ///
+        model4(mvp_s1) coef4("__blank__") model5(mvp_s2) coef5("g2_any:4.adultcaresx") model6(mvp_s3) coef6("g2_any:4.adultcaresx") ///
+        model7(mvp_s1) coef7("__blank__") model8(mvp_s2) coef8("g3_any:4.adultcaresx") model9(mvp_s3) coef9("g3_any:4.adultcaresx")
+
+    _coef_row9, handle(a5m) label("Adult care at home: Strongly disagree") ///
+        model1(mvp_s1) coef1("__blank__") model2(mvp_s2) coef2("g1_any:5.adultcaresx") model3(mvp_s3) coef3("g1_any:5.adultcaresx") ///
+        model4(mvp_s1) coef4("__blank__") model5(mvp_s2) coef5("g2_any:5.adultcaresx") model6(mvp_s3) coef6("g2_any:5.adultcaresx") ///
+        model7(mvp_s1) coef7("__blank__") model8(mvp_s2) coef8("g3_any:5.adultcaresx") model9(mvp_s3) coef9("g3_any:5.adultcaresx")
+
+    _coef_row9, handle(a5m) label("Monetary motive") ///
+        model1(mvp_s1) coef1("__blank__") model2(mvp_s2) coef2("__blank__") model3(mvp_s3) coef3("g1_any:1.Motive1") ///
+        model4(mvp_s1) coef4("__blank__") model5(mvp_s2) coef5("__blank__") model6(mvp_s3) coef6("g2_any:1.Motive1") ///
+        model7(mvp_s1) coef7("__blank__") model8(mvp_s2) coef8("__blank__") model9(mvp_s3) coef9("g3_any:1.Motive1")
+
+    _coef_row9, handle(a5m) label("Entertainment motive") ///
+        model1(mvp_s1) coef1("__blank__") model2(mvp_s2) coef2("__blank__") model3(mvp_s3) coef3("g1_any:1.Motive2") ///
+        model4(mvp_s1) coef4("__blank__") model5(mvp_s2) coef5("__blank__") model6(mvp_s3) coef6("g2_any:1.Motive2") ///
+        model7(mvp_s1) coef7("__blank__") model8(mvp_s2) coef8("__blank__") model9(mvp_s3) coef9("g3_any:1.Motive2")
+
+    _coef_row9, handle(a5m) label("Loneliness motive") ///
+        model1(mvp_s1) coef1("__blank__") model2(mvp_s2) coef2("__blank__") model3(mvp_s3) coef3("g1_any:1.Motive3") ///
+        model4(mvp_s1) coef4("__blank__") model5(mvp_s2) coef5("__blank__") model6(mvp_s3) coef6("g2_any:1.Motive3") ///
+        model7(mvp_s1) coef7("__blank__") model8(mvp_s2) coef8("__blank__") model9(mvp_s3) coef9("g3_any:1.Motive3")
+
+    _coef_row9, handle(a5m) label("Cognitive motive") ///
+        model1(mvp_s1) coef1("__blank__") model2(mvp_s2) coef2("__blank__") model3(mvp_s3) coef3("g1_any:1.Motive4") ///
+        model4(mvp_s1) coef4("__blank__") model5(mvp_s2) coef5("__blank__") model6(mvp_s3) coef6("g2_any:1.Motive4") ///
+        model7(mvp_s1) coef7("__blank__") model8(mvp_s2) coef8("__blank__") model9(mvp_s3) coef9("g3_any:1.Motive4")
+
+    _coef_row9, handle(a5m) label("Boredom motive") ///
+        model1(mvp_s1) coef1("__blank__") model2(mvp_s2) coef2("__blank__") model3(mvp_s3) coef3("g1_any:1.Motive5") ///
+        model4(mvp_s1) coef4("__blank__") model5(mvp_s2) coef5("__blank__") model6(mvp_s3) coef6("g2_any:1.Motive5") ///
+        model7(mvp_s1) coef7("__blank__") model8(mvp_s2) coef8("__blank__") model9(mvp_s3) coef9("g3_any:1.Motive5")
+
+    _coef_row9, handle(a5m) label("Survey year 2023") ///
+        model1(mvp_s1) coef1("__blank__") model2(mvp_s2) coef2("__blank__") model3(mvp_s3) coef3("g1_any:2023.survey_year") ///
+        model4(mvp_s1) coef4("__blank__") model5(mvp_s2) coef5("__blank__") model6(mvp_s3) coef6("g2_any:2023.survey_year") ///
+        model7(mvp_s1) coef7("__blank__") model8(mvp_s2) coef8("__blank__") model9(mvp_s3) coef9("g3_any:2023.survey_year")
+
+    _coef_row9, handle(a5m) label("Survey year 2024") ///
+        model1(mvp_s1) coef1("__blank__") model2(mvp_s2) coef2("__blank__") model3(mvp_s3) coef3("g1_any:2024.survey_year") ///
+        model4(mvp_s1) coef4("__blank__") model5(mvp_s2) coef5("__blank__") model6(mvp_s3) coef6("g2_any:2024.survey_year") ///
+        model7(mvp_s1) coef7("__blank__") model8(mvp_s2) coef8("__blank__") model9(mvp_s3) coef9("g3_any:2024.survey_year")
 
     file write a5m "\midrule" _n
-    file write a5m "\multicolumn{4}{l}{\textbf{Cross-equation correlations}} \\\\" _n
-    file write a5m "rho(arcade, informal) & \multicolumn{3}{c}{`rho21_txt' [p=`p_rho21_txt'; chi2=`chi_rho21_txt']} \\\\" _n
-    file write a5m "rho(arcade, age-restricted) & \multicolumn{3}{c}{`rho31_txt' [p=`p_rho31_txt'; chi2=`chi_rho31_txt']} \\\\" _n
-    file write a5m "rho(informal, age-restricted) & \multicolumn{3}{c}{`rho32_txt' [p=`p_rho32_txt'; chi2=`chi_rho32_txt']} \\\\" _n
-    file write a5m "Joint test all correlations = 0 & \multicolumn{3}{c}{chi2=`chi_joint_txt'; p=`p_joint_txt'} \\\\" _n
 
-    _stat_row3, handle(a5m) label("Observations") model1(mvp_full) stat1("N") model2(mvp_full) stat2("N") model3(mvp_full) stat3("N")
+    _yesno_row9, handle(a5m) label("Demographic controls") ///
+        c1("Yes") c2("Yes") c3("Yes") c4("Yes") c5("Yes") c6("Yes") c7("Yes") c8("Yes") c9("Yes")
+    _yesno_row9, handle(a5m) label("Family environment controls") ///
+        c1("No") c2("Yes") c3("Yes") c4("No") c5("Yes") c6("Yes") c7("No") c8("Yes") c9("Yes")
+    _yesno_row9, handle(a5m) label("Gambling motives controls") ///
+        c1("No") c2("No") c3("Yes") c4("No") c5("No") c6("Yes") c7("No") c8("No") c9("Yes")
+    _yesno_row9, handle(a5m) label("Survey year fixed effects") ///
+        c1("No") c2("No") c3("Yes") c4("No") c5("No") c6("Yes") c7("No") c8("No") c9("Yes")
+
+    _stat_row9, handle(a5m) label("Observations") ///
+        model1(mvp_s1) stat1("N") model2(mvp_s2) stat2("N") model3(mvp_s3) stat3("N") ///
+        model4(mvp_s1) stat4("N") model5(mvp_s2) stat5("N") model6(mvp_s3) stat6("N") ///
+        model7(mvp_s1) stat7("N") model8(mvp_s2) stat8("N") model9(mvp_s3) stat9("N")
+
+    file write a5m "\midrule" _n
+    file write a5m "\multicolumn{10}{l}{\textbf{Latent-error correlations from full specification (III)}} \\\\" _n
+    file write a5m "rho(arcade, informal) & \multicolumn{9}{c}{`rho21_txt' [p=`p_rho21_txt'; chi2=`chi_rho21_txt']} \\\\" _n
+    file write a5m "rho(arcade, age-restricted) & \multicolumn{9}{c}{`rho31_txt' [p=`p_rho31_txt'; chi2=`chi_rho31_txt']} \\\\" _n
+    file write a5m "rho(informal, age-restricted) & \multicolumn{9}{c}{`rho32_txt' [p=`p_rho32_txt'; chi2=`chi_rho32_txt']} \\\\" _n
+    file write a5m "Joint test all correlations = 0 & \multicolumn{9}{c}{chi2=`chi_joint_txt'; p=`p_joint_txt'} \\\\" _n
 
     _write_table_close, handle(a5m) ///
-        note("Entries are coefficients from the full trivariate multivariate probit specification. Standard errors are clustered at the wave-specific school level. Omitted categories are boy/male, white ethnicity, the most deprived group, strongly agree for adult care at home, and survey year 2022. The lower panel reports latent-error correlations and corresponding chi-square tests.")
+        note("Entries are coefficients from trivariate multivariate probit models estimated separately for progressive specifications I to III. I includes demographic controls only. II adds family environment controls. III adds gambling motives and survey year fixed effects. Standard errors are clustered at the wave-specific school level. The lower panel reports latent-error correlations and corresponding chi-square tests from the full specification only. The three gambling outcomes are overlapping rather than mutually exclusive.")
 
     file close a5m
 }
